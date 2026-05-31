@@ -1,0 +1,10 @@
+# Core code - maintainer only
+/src/ @w95
+/container/ @w95
+/groups/ @w95
+/launchd/ @w95
+/package.json @w95
+/package-lock.json @w95
+
+# Skills - open to contributors
+/.claude/skills/
