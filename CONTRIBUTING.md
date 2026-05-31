@@ -29,26 +29,25 @@ Every user should have clean and minimal code that does exactly what they need. 
 
 ### Skill types
 
-#### 1. Feature skills (branch-based)
+#### 1. Channel / provider install skills
 
-Add capabilities to FamilyClaw by merging a git branch. The SKILL.md contains setup instructions; the actual code lives on a `skill/*` branch.
+Add a messaging channel or an alternative agent provider. The SKILL.md holds the install steps; the adapter/provider code lives on a long-lived sibling branch — `channels` for messaging channels, `providers` for agent providers — and the skill copies just the module(s) it needs into the user's fork (no branch merge).
 
-**Location:** `.claude/skills/` on `main` (instructions only), code on `skill/*` branch
+**Location:** `.claude/skills/add-<name>/` on `main` (instructions only); adapter/provider code on the `channels` / `providers` branch
 
-**Examples:** `/add-telegram`, `/add-slack`, `/add-discord`, `/add-gmail`
+**Examples:** `/add-telegram`, `/add-slack`, `/add-discord`, `/add-opencode`
 
 **How they work:**
-1. User runs `/add-telegram`
-2. Claude follows the SKILL.md: fetches and merges the `skill/telegram` branch
+1. User runs `/add-slack`
+2. Claude follows the SKILL.md: `git fetch origin channels`, copies the adapter (`git show origin/channels:src/channels/slack.ts > src/channels/slack.ts`), appends the self-registration import to `src/channels/index.ts`, installs the pinned dependency, and rebuilds
 3. Claude walks through interactive setup (env vars, bot creation, etc.)
 
-**Contributing a feature skill:**
-1. Fork `w95/familyclaw` and branch from `main`
-2. Make the code changes (new files, modified source, updated `package.json`, etc.)
-3. Add a SKILL.md in `.claude/skills/<name>/` with setup instructions — step 1 should be merging the branch
-4. Open a PR. We'll create the `skill/<name>` branch from your work
+**Contributing one:**
+1. Add the adapter to the `channels` branch (or `providers` for a provider) — the module, its tests, and pinned deps
+2. On `main`, add an idempotent install SKILL.md in `.claude/skills/add-<name>/` that fetches the branch and copies the module(s) in
+3. Open a PR
 
-See `/add-telegram` for a good example. See [docs/skills-as-branches.md](docs/skills-as-branches.md) for the full system design.
+See `/add-slack` for a clean example, and the "Channels and Providers" section of [CLAUDE.md](CLAUDE.md) for the branch layout.
 
 #### 2. Utility skills (with code files)
 
@@ -71,7 +70,7 @@ Workflows and guides with no code changes. The SKILL.md is the entire skill — 
 
 **Location:** `.claude/skills/` on `main`
 
-**Examples:** `/setup`, `/debug`, `/customize`, `/update-familyclaw`, `/update-skills`
+**Examples:** `/setup`, `/debug`, `/customize`, `/update-familyclaw`
 
 **Guidelines:**
 - Pure instructions — no code files, no branch merges

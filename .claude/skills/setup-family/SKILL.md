@@ -62,6 +62,6 @@ Check the roster any time: `ncl family roster`.
 
 - Already installed and just want to add the family? Skip setup and run
   `pnpm init-family --family-name "Smith" --parent-id telegram:<id> --parent-platform-id telegram:<id> --parent-name "Mom" [--bot <username>]`.
-- Full reference: [docs/family-setup.md](../../docs/family-setup.md).
+- Full reference: [docs/family-setup.md](../../../docs/family-setup.md).
 - Enable durable graph memory with `/add-mnemon` so the family memory persists
   richly across every member's session.

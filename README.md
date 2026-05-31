@@ -21,6 +21,8 @@
 
 FamilyClaw provides that same core functionality, but in a codebase small enough to understand: one process and a handful of files. Claude agents run in their own Linux containers with filesystem isolation, not merely behind permission checks.
 
+FamilyClaw was forked from [nanoclaw](https://github.com/nanocoai/nanoclaw) and refocused for families — every member gets a private chat, but the assistant carries one shared family memory, all brought up with a single command.
+
 ## Quick Start
 
 ```bash
@@ -94,13 +96,6 @@ The codebase is small enough that Claude can safely modify it.
 If you want to add a new channel or agent provider, don't add it to trunk. New channel adapters land on the `channels` branch; new agent providers land on `providers`. Users install them in their own fork with `/add-<name>` skills, which copy the relevant module(s) into the standard paths, wire the registration, and pin dependencies.
 
 This keeps trunk as pure registry and infra, and every fork stays lean — users get the channels and providers they asked for and nothing else.
-
-### RFS (Request for Skills)
-
-Skills we'd like to see:
-
-**Communication Channels**
-- `/add-signal` — Add Signal as a channel
 
 ## Requirements
 

@@ -23,6 +23,11 @@ groups/*
 # Local, untracked working notes (not part of the project)
 .claude/local/
 
+# Per-installation Claude Code state (installation-specific, not tracked)
+.claude/settings.json
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+
 # Secrets
 *.keys.json
 .env

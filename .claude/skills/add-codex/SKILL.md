@@ -99,7 +99,7 @@ On the host (not inside the container), run Codex's OAuth login:
 codex login
 ```
 
-This writes `~/.codex/auth.json` with a subscription token. The host-side Codex provider ([src/providers/codex.ts](../../../src/providers/codex.ts)) copies `auth.json` into a per-session `~/.codex` directory mounted into the container — your host's own Codex CLI is never touched.
+This writes `~/.codex/auth.json` with a subscription token. The host-side Codex provider (`src/providers/codex.ts`, installed by this skill from the `providers` branch) copies `auth.json` into a per-session `~/.codex` directory mounted into the container — your host's own Codex CLI is never touched.
 
 No `.env` variables required for this mode.
 

@@ -216,7 +216,7 @@ Parse the diff output for lines that contain `[BREAKING]` anywhere in the line. 
 ```
 
 If no `[BREAKING]` lines are found:
-- Skip this step silently. Proceed to Step 7 (skill updates check).
+- Skip this step silently. Proceed to Step 7 (channel/provider updates check).
 
 If one or more `[BREAKING]` lines are found:
 - Display a warning header to the user: "This update includes breaking changes that may require action:"
@@ -227,32 +227,29 @@ If one or more `[BREAKING]` lines are found:
   - "Skip — I'll handle these manually"
 - Set `multiSelect: true` so the user can pick multiple skills if there are several breaking changes.
 - For each skill the user selects, invoke it using the Skill tool.
-- After all selected skills complete (or if user chose Skip), proceed to Step 7 (skill updates check).
+- After all selected skills complete (or if user chose Skip), proceed to Step 7 (channel/provider updates check).
 
-# Step 7: Check for skill and channel/provider updates
+# Step 7: Check for channel/provider updates
 
-## 7a: Skill branches
-Check if skills are distributed as branches in this repo:
-- `git branch -r --list 'upstream/skill/*'`
+Channel adapters and agent providers don't live on `main` — they're on the `channels` / `providers` branches and get copied into your fork by the `/add-<name>` skills. Updating one means re-running its `/add-*` skill, which overwrites the adapter file with the latest version from the branch.
 
-If any `upstream/skill/*` branches exist:
-- Use AskUserQuestion to ask: "Upstream has skill branches. Would you like to check for skill updates?"
-  - Option 1: "Yes, check for updates" (description: "Runs /update-skills to check for and apply skill branch updates")
-  - Option 2: "No, skip" (description: "You can run /update-skills later any time")
-- If user selects yes, invoke `/update-skills` using the Skill tool.
+Detect what's installed:
+- Channels: read `src/channels/index.ts`, collect every `import './<name>.js';` line (excluding `cli`).
+- Providers: read `src/providers/index.ts` the same way.
 
-## 7b: Channel and provider updates
-Detect installed channels by reading `src/channels/index.ts` and collecting all `import './<name>.js';` lines (excluding `cli`). For providers, check `src/providers/index.ts` the same way.
+If nothing beyond `cli` is installed, skip this step silently and proceed to Step 8.
 
-If any channels/providers are installed AND `upstream/channels` or `upstream/providers` branches exist:
+Resolve the remote that carries those branches — the same resolution the setup steps use — so detection matches where the code actually comes from (works for a direct clone, where it's `origin`, and a fork, where it's `upstream`):
+- `CHANNELS_REMOTE=$(. setup/lib/channels-remote.sh && resolve_channels_remote)`
+- `git fetch "$CHANNELS_REMOTE" channels providers --prune 2>/dev/null || true` (either branch may be absent)
+
+If `$CHANNELS_REMOTE/channels` or `$CHANNELS_REMOTE/providers` exists:
 - List the installed channels/providers.
-- Use AskUserQuestion to ask: "Would you like to update your installed channels/providers? Re-running `/add-<name>` is safe — it only updates code files, credentials and wiring are untouched."
-  - One option per installed channel/provider (e.g., "Update Slack (/add-slack)")
-  - "Skip — I'll update them later"
-  - Set `multiSelect: true`
-- For each selected option, invoke the corresponding `/add-<channel>` or `/add-<provider>` skill.
-
-If no channels/providers are installed, skip silently.
+- Use AskUserQuestion (`multiSelect: true`) to ask: "Update your installed channels/providers? Re-running `/add-<name>` is safe — it only refreshes code files; credentials and wiring are untouched."
+  - One option per installed channel/provider (e.g., "Update Slack (/add-slack)").
+  - "Skip — I'll update them later".
+- For each selected option, invoke the corresponding `/add-<channel>` / `/add-<provider>` skill.
+- Note: the `/add-*` skills fetch from `origin`. If `$CHANNELS_REMOTE` is not `origin` (i.e. you're on a fork), sync your fork's `channels`/`providers` branches first, or the re-copy will pull your fork's older version.
 
 Proceed to Step 8.
 
